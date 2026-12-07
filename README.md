@@ -1,10 +1,72 @@
+<div align="center">
+
 # RoboMoCap
 
-RoboMoCap: A Large-Scale Whole-Body Motion Capture Dataset with Egocentric Vision for Robot Learning
+**A Large-Scale Whole-Body Motion Capture Dataset with Egocentric Vision for Robot Learning**
 
-This repository contains the dataset processing code (raw capture -> released motions, cameras and sensors), and the
-code for FMF: footstep reconstruction from egocentric head cameras, and a Unitree G1 policy that walks the
+Mayur Deshmukh,
+Aaron Tung,
+Junyi Li,
+Nikash Bhardwaj,
+Ademi Adeniji,
+Vincent Liu,
+Michael Cho,
+Jiafei Duan
+
+<!-- TODO: affiliations -->
+
+[Paper](https://bitrobot-foundation.github.io/robomocap/RoboMoCap.pdf) ·
+[arXiv](https://arxiv.org/abs/2611.10994) ·
+[Project Page](https://bitrobot-foundation.github.io/robomocap/) ·
+[Dataset](https://huggingface.co/datasets/BitRobot/robocap-body) ·
+[BibTeX](#citation)
+
+</div>
+
+## Overview
+
+<p align="center">
+  <img src="assets/overview.png" alt="RoboMoCap overview" width="100%">
+</p>
+
+RoboMoCap pairs multimodal first-person observations with optical whole-body motion capture for humanoid robot
+learning. With six head-mounted and two wrist-mounted cameras, the dataset captures diverse locomotion and
+loco-manipulation behaviours, from everyday walking to dynamic movements and complex object interactions. Optical
+motion capture gives accurate supervision for lower-body movement, foot placement and whole-body coordination,
+beyond what the egocentric cameras can see.
+
+- **200+ hours** of recording
+- **14** participants
+- **5TB+** of data
+- **290+** captured actions
+
+| Modality | Description |
+| --- | --- |
+| **Egocentric sensing ([RoboCap](https://robocap.io/))** | Six head-mounted cameras provide forward, downward, and side views, alongside IMU, magnetometer measurements, and WAV audio. |
+| **Wrist sensing ([RoboWrist](https://robocap.io/))** | Left and right wrist cameras record close-range hand-object interactions, alongside IMU and magnetometer measurements. |
+| **Whole-body motion** | A 53-marker [NOKOV](https://en.nokov.com/) optical mocap setup records whole-body motion at 120 Hz, including leg and foot movement outside the wearable camera views. |
+| **External video** | [NOKOV](https://en.nokov.com/)'s third-person video records the participant, manipulated objects, and the surrounding space. |
+| **Object motion** | Reflective markers track manipulated objects alongside the participant's body motion. |
+| **Object geometry** | Textured 3D scans preserve the shape and appearance of objects used in the recordings. |
+| **Hand pose** | Hand pose complements wrist video to describe hand movements during interaction. |
+
+This repository contains the dataset processing code (HF release raw/ -> released motions, cameras and sensors),
+and the code for FMF: footstep reconstruction from egocentric head cameras, and a Unitree G1 policy that walks the
 reconstructed footsteps.
+
+## Contents
+
+- [Repository Layout](#repository-layout)
+- [Setup](#setup)
+- [Checkpoints](#checkpoints)
+- [Reconstruction](#reconstruction)
+- [Policy](#policy)
+- [Dataset Processing](#dataset-processing)
+- [Reproducing the Paper](#reproducing-the-paper)
+- [License](#license)
+- [Citation](#citation)
+
+## Repository Layout
 
 | Component | Path | Environment |
 |---|---|---|
@@ -26,7 +88,7 @@ fmf/
     evaluate.py  evaluation entry point
   configs/reconstruction/   core.yaml <- anchors.yaml <- fmf.yaml <- fmf_rtx5090.yaml (paper setting)
   policy/        G1 footstep policy (see fmf/policy/README.md)
-splits/          splits.json: train / val / test session keys (3563 / 445 / 543)
+splits/          splits.json: train / val / test session keys
 tests/
 ```
 
@@ -86,7 +148,22 @@ the original and released code show the same variation.
 
 See [fmf/policy/README.md](fmf/policy/README.md).
 
-## Reproducing the paper
+## Dataset Processing
+
+`robomocap` rebuilds the released motions, cameras and sensors of a session from the HF release (`raw/`, `videos/`,
+`calibration/`, `metadata/`): clock sync, rig calibration, canonical frame, SMPL-X fit, marker relabelling, and the
+optional hands, objects and scene stages.
+
+```bash
+conda env create -f environment.processing.yml && conda activate robomocap
+export ROBOMOCAP_DATA=/path/to/robomocap ROBOMOCAP_MODELS=/path/to/body_models
+python -m robomocap.scripts.preprocess_session actions/locomotion_primitives/P01/session_013
+```
+
+See [robomocap/README.md](robomocap/README.md) for the stages, data tables and the differences from the pipeline
+that produced the release.
+
+## Reproducing the Paper
 
 | Result | Command |
 |---|---|
@@ -99,8 +176,19 @@ physics simulation is not bit-reproducible on the GPU, so robot metrics vary by 
 
 ## License
 
-TODO
+The dataset is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Code license: TODO.
 
 ## Citation
 
-TODO
+```bibtex
+@misc{deshmukh2026robomocap,
+  title         = {{RoboMoCap}: A Large-Scale Whole-Body Motion Capture Dataset with Egocentric Vision for Robot Learning},
+  author        = {Deshmukh, Mayur and Tung, Aaron and Li, Junyi and Bhardwaj, Nikash and Adeniji, Ademi and Liu, Vincent and Cho, Michael and Duan, Jiafei},
+  year          = {2026},
+  eprint        = {2611.10994},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.RO},
+  doi           = {10.48550/arXiv.2611.10994},
+  url           = {https://arxiv.org/abs/2611.10994}
+}
+```

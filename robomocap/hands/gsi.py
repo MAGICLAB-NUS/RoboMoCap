@@ -24,13 +24,13 @@ MANO conventions (verified against the logged meshes, 0.00 mm):
     Native left MANO equivalent: go unchanged, hand_pose_left = Mx @ hp @ Mx (rotvec x,-y,-z),
     exact once MANO_LEFT's shapedirs x-sign bug is fixed (0.2 mm without).
   hands.npz stores the native convention, so SMPL-X takes rotvec(hand_pose) directly
-  (our smplx.npz uses flat_hand_mean=True; no hands_mean is added, unlike ACE).
+  (our smplx.npz uses flat_hand_mean=True; no hands_mean is added).
 
 Frames: GSI's left_front FLU frame vs our OpenCV optical frame: p_flu = FLU_FROM_OPT @ p_opt.
 
 Stages (default all), outputs in <session>/gsi_hand/:
     extract  gsi_raw.npz   (needs rerun-sdk >= 0.38; installed in egomocap)
-    export   head/hands.npz (register_hands_smplx.py --source gsi reads it), eval.json:
+    export   head/hands.npz (robomocap.hands.register reads it), eval.json:
              clock match to our video frames, SLAM vs mocap head trajectory (rigid fit, ATE, drift),
              GSI rig extrinsics vs our calibration, wrist error vs mocap WristIn/Out midpoint and the
              SMPL-X wrist, with the hand placed by our mocap camera pose and by GSI's aligned SLAM.
@@ -49,7 +49,7 @@ its calibration, yield and intervals are kept in <session>/gsi_hand/gsi/ as in t
     python -m robomocap.hands.gsi <session> --bundle <delivery dir>         # extract,export,release
     python -m robomocap.hands.gsi <session> --rrd hands.rrd --slam-traj trajectory.txt
     python -m robomocap.hands.gsi <session> --pose slam --stages export,release
-    python -m robomocap.hands.register <session> --source gsi
+    python -m robomocap.hands.register <session>
 """
 
 from __future__ import annotations

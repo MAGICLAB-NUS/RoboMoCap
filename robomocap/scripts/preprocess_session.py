@@ -14,11 +14,10 @@ Core (default, in order):
     relabel   robomocap.fit.relabel        undo Nokov wrist/hand In/Out label swaps found on that fit (IMU, GSI
                                            evidence); refits SMPL-X when anything was relabelled
     body1     robomocap.fit.smplx body1    second person of HH takes (skipped without a solved Body1)
-    hands     robomocap.hands.register     finger articulation onto SMPL-X (needs a gsi or ace stage output)
+    hands     robomocap.hands.register     finger articulation onto SMPL-X (needs the gsi stage output)
     objects   robomocap.export.objects     object poses from the mocap rigid bodies
     export    robomocap.export.mocap       markers.npz, skeleton.npz
 Optional:
-    ace       robomocap.hands.ace          ACE-Ego-Hand on the eye cameras   (ROBOMOCAP_ACE_PYTHON)
     vision    robomocap.objects.track      --object / --pushed: WAPR tracking (ROBOMOCAP_WAPR_PYTHON, GPU)
     scene     robomocap.scene.reconstruct  MapAnything static scene         (ROBOMOCAP_SCENE_PYTHON, GPU)
 
@@ -45,9 +44,9 @@ from .. import paths
 from ..io.session import discover
 
 CORE = ("sanity", "sync", "rig", "canon", "gsi", "smplx", "relabel", "body1", "hands", "objects", "export")
-ORDER = ("sanity", "sync", "rig", "canon", "gsi", "ace", "smplx", "relabel", "body1", "hands", "objects",
+ORDER = ("sanity", "sync", "rig", "canon", "gsi", "smplx", "relabel", "body1", "hands", "objects",
          "vision", "scene", "export")
-PYTHON = {"ace": "ROBOMOCAP_ACE_PYTHON", "vision": "ROBOMOCAP_WAPR_PYTHON", "scene": "ROBOMOCAP_SCENE_PYTHON"}
+PYTHON = {"vision": "ROBOMOCAP_WAPR_PYTHON", "scene": "ROBOMOCAP_SCENE_PYTHON"}
 
 
 class Runner:
@@ -85,7 +84,6 @@ def main() -> int:
     ap.add_argument("--ignore-blockers", action="store_true")
     ap.add_argument("--device", help="SMPL-X fit device (default cuda if available)")
     ap.add_argument("--gsi-bundle", type=Path, help="GSI delivery dir for this session (enables the gsi stage)")
-    ap.add_argument("--ace", action="store_true", help="run ACE-Ego-Hand and register its fingers when there is no GSI")
     ap.add_argument("--object", help="vision: carried object scan, e.g. LittleBox")
     ap.add_argument("--pushed", help="vision: pushed object scan, e.g. PlatformTrolly")
     ap.add_argument("--on-pushed", help="vision: '<scan>:<count>' identical objects riding on the pushed one")
@@ -99,8 +97,7 @@ def main() -> int:
     if len(rels) != 1:
         raise SystemExit(f"{a.session!r} matches {len(rels)} sessions under {data}; give exactly one")
     rel = rels[0]
-    wanted = set(CORE) | ({"ace"} if a.ace else set()) \
-        | ({"vision"} if (a.object or a.pushed) else set()) | ({"scene"} if a.scene else set())
+    wanted = set(CORE) | ({"vision"} if (a.object or a.pushed) else set()) | ({"scene"} if a.scene else set())
     stages = [s for s in ORDER if s in (set(a.stages.split(",")) if a.stages else wanted)]
     if a.start:
         stages = [s for s in stages if ORDER.index(s) >= ORDER.index(a.start)]
@@ -141,8 +138,6 @@ def main() -> int:
                     run(stage, "robomocap.hands.gsi", [rel, *common, "--stages", "from-release"] + x)
                 else:
                     print("gsi: no delivery given and no released hands for this session, skipped")
-            elif stage == "ace":
-                run(stage, "robomocap.hands.ace", [rel, *common, "--stages", "rectify,infer,export"] + x)
             elif stage == "relabel":
                 applied = sess / "logs" / "relabel_applied.txt"
                 applied.unlink(missing_ok=True)
@@ -159,14 +154,10 @@ def main() -> int:
                     continue
                 run(stage, "robomocap.fit.smplx", ["body1", rel, *common] + (["--device", a.device] if a.device else []) + force + x)
             elif stage == "hands":
-                if (sess / "gsi_hand" / "head" / "hands.npz").is_file():
-                    src = ["--source", "gsi"]
-                elif (sess / "ace_ego_hand").is_dir():
-                    src = ["--source", "ace", "--cameras", "left_eye,right_eye"]
-                else:
-                    print("hands: no GSI or ACE hand tracking for this session, skipped")
+                if not (sess / "gsi_hand" / "head" / "hands.npz").is_file():
+                    print("hands: no GSI hand tracking for this session, skipped")
                     continue
-                run(stage, "robomocap.hands.register", [rel, *common] + src + x)
+                run(stage, "robomocap.hands.register", [rel, *common] + x)
             elif stage == "objects":
                 run(stage, "robomocap.export.objects", ["run", rel, *common, "--workers", 1] + x)
             elif stage == "vision":

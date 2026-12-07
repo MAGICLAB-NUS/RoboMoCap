@@ -11,7 +11,7 @@ robomocap/
   sync/      one time base for all streams (head gyro vs Tracker0 alignment, camera frame times)
   calib/     rig-to-Tracker0 transform (provider calibration, gyro gate, video solve), canonical Z-up frame
   fit/       marker check, marker swap relabelling, SMPL-X fit (body shape per participant, wrist correction)
-  hands/     optional: GSI import / ACE-Ego-Hand, finger registration onto SMPL-X            (hands/README.md)
+  hands/     optional: GSI import, finger registration onto SMPL-X                          (hands/README.md)
   objects/   optional: vision object tracking (WAPR)                                         (objects/README.md)
   scene/     optional: static scene reconstruction (MapAnything)                             (scene/README.md)
   export/    markers/skeleton, mocap object poses, release layout writer
@@ -93,6 +93,9 @@ object poses and registered GSI fingers match bit for bit. A full-length SMPL-X 
   release names; the vendor manifest is `raw/manifest.json`. Videos are read in place, not copied.
 - Participant comes from the manifest and `participant_overrides.json`; the fallback to the participant name in the
   mocap file name is gone (file names are normalised in the release).
+- `participant_overrides.json` is applied, the release was not refitted with it: the ten 20260909 sessions it moves
+  from mahui to daihaoxiang are fitted with daihaoxiang's male shape here, while the released fits use mahui's female
+  shape. Delete those entries to reproduce the release. The eleventh entry only normalises a misspelt name.
 - The two sessions with an unset device clock (1970) carry a placeholder date (20261028) in the release; that is
   what the pipeline sees.
 
@@ -110,6 +113,8 @@ object poses and registered GSI fingers match bit for bit. A full-length SMPL-X 
   LFS and batch checks are not part of the release).
 - `fit.smplx run` fits only; shapes are the separate `shapes` command. The surface term weight defaults to 1.0,
   the value used for the release.
+- The wrist In/Out (pinky side) sign comes from `IN_OUT_SIGN` and GSI arbitration only; the per-session
+  ACE-Ego-Hand vote of the original is removed (no released session had ACE output).
 - The leg-twist correction (`fit.smplx legs`) is available but not applied by default; the release does not apply it.
 - `hands.gsi --stages from-release` rebuilds the GSI input from the released `motions/hands_mano.npz`
   (usable frames only), so the fingers can be registered again without the GSI delivery. The GSI cloud API driver

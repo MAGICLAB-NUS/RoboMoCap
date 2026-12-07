@@ -1,31 +1,27 @@
-"""Optional: register hand-tracker finger articulation (GSI or ACE-Ego-Hand) onto the existing SMPL-X body fit.
+"""Optional: register GSI finger articulation onto the existing SMPL-X body fit.
 
-The body fit (robomocap.fit) owns the wrist: it is fitted to mocap
-markers to ~5 mm. ACE-Ego-Hand (scripts/ace_ego_hand_session.py, per head camera) is
-good at finger articulation but its wrist is 35-80 mm off (mostly depth). So only
-ACE's 15 finger rotations are transferred; the SMPL-X wrist is kept.
+The body fit (robomocap.fit) owns the wrist: it is fitted to mocap markers to ~5 mm. Vision hand
+tracking is good at finger articulation but its wrist is tens of mm off (mostly depth). So only the
+15 finger rotations are transferred; the SMPL-X wrist is kept.
 
-Conventions (checked in the ACE code and model files, 2026-09-29):
-  * left hand is native left MANO (ACE decodes slot 0 with is_rhand=False): no mirroring
-  * ACE hand_pose is relative to MANO's mean hand (flat_hand_mean=False); our SMPL-X uses
-    flat_hand_mean=True, so  hand_pose_smplx = axis_angle(hand_pose_ace) + hands_mean
-    (smplx adds the mean in axis-angle space; SMPL-X and MANO means are identical to 3e-8)
+Input: gsi_hand/head/hands.npz from robomocap.hands.gsi (native MANO, left hand is native left MANO so
+no mirroring; poses already absolute, flat_hand_mean=True, so no hands_mean is added).
 
 Checks
-  1. wrist orientation: R_off = R_smplx_wrist^T @ R_world_ace_root per sample. MANO's root
+  1. wrist orientation: R_off = R_smplx_wrist^T @ R_world_mano_root per sample. MANO's root
      frame may differ from the SMPL-X wrist frame by a constant, so the constant is
      estimated per hand (chordal mean) and each sample's deviation from it is the
      quality score; samples beyond --max-dev-deg are rejected. A wrong convention shows
      up as a large, unsteady offset.
   2. hand markers: mocap palm axis (HandIn -> HandOut) vs the palm axis (index MCP ->
-     pinky MCP) of ACE and of the registered SMPL-X hand; and the distance of the hand
+     pinky MCP) of the tracker and of the registered SMPL-X hand; and the distance of the hand
      markers to the registered SMPL-X hand mesh, flat vs registered.
 
-Fusion: per 120 Hz SMPL-X frame and hand, the accepted camera sample with the lowest
-deviation within half a video frame; otherwise slerp between accepted samples of one
-camera across gaps up to --max-gap (default 1 s); otherwise the relaxed MANO mean hand (--unobserved mean,
-default; blended over 0.25 s at gap edges) with hand_observed=False. hand_state (F,2): 0 ACE sample, 1 interpolated,
-2 mean hand, -1 no body fit.
+Fusion: per 120 Hz SMPL-X frame and hand, the accepted sample with the lowest deviation within half a
+video frame; otherwise slerp between accepted samples across gaps up to --max-gap (default 1 s); otherwise
+the relaxed MANO mean hand (--unobserved mean, default; blended over 0.25 s at gap edges) with
+hand_observed=False. hand_state (F,2): 0 tracker sample, 1 interpolated, 2 mean hand, -1 no body fit
+(hand_state_names keeps the released labels: ace_sample, interpolated, mean_hand).
 
 Safety: a hand whose MANO-root vs SMPL-X-wrist offset exceeds 90 deg means the body fit's wrist is flipped
 (wrong HandIn/Out pinky side); nothing is written then unless --allow-wrist-flip.
@@ -35,15 +31,10 @@ Writes into the existing smplx.npz (backed up as smplx_body_only.npz on the firs
   hand_observed (F,2), hand_source (F,2, index into hand_source_names, -1 none),
   hand_quality_deg (F,2), hand_wrist_offset (2,3,3); summary in meta.json['hands_registration'].
 
---source gsi registers GSI hands (robomocap.hands.gsi -> gsi_hand/head/hands.npz, native MANO, already absolute
-poses so no hands_mean is added); --source ace reads ace_ego_hand/<cam>/hands.npz (robomocap.hands.ace). Every check
-and the fusion are the same. The released smplx.npz used --source gsi.
-
 Needs the SMPL-X model files in $ROBOMOCAP_MODELS/smplx/ (torch, smplx).
 
-    python -m robomocap.hands.register 'actions/static_manipulation/SM27/*' --source gsi
-    python -m robomocap.hands.register <session> --source ace --cameras left_eye,right_eye --max-dev-deg 30
-    python -m robomocap.hands.register <session> --source gsi --dry-run
+    python -m robomocap.hands.register 'actions/static_manipulation/SM27/*'
+    python -m robomocap.hands.register <session> --dry-run
 """
 
 from __future__ import annotations
@@ -62,16 +53,13 @@ from scipy.spatial.transform import Rotation
 from ..io.session import discover
 
 MODEL_PATH = paths.MODELS
-ACE_DIR = "ace_ego_hand"
-CAMERAS = ("left_eye", "right_eye", "left_front", "right_front")
-# hand_pose_absolute: GSI poses already include the hand mean (flat_hand_mean=True); ACE poses are relative to it
-SOURCES = {"ace": {"dir": ACE_DIR, "cameras": CAMERAS, "hand_pose_absolute": False, "label": "ACE-Ego-Hand"},
-           "gsi": {"dir": "gsi_hand", "cameras": ("head",), "hand_pose_absolute": True, "label": "GSI (robomocap.hands.gsi)"}}
-SIDES = ("left", "right")                 # ACE slot 0 = left, 1 = right; SMPL-X T_world_wrist same order
+# hand_pose_absolute: GSI poses already include the hand mean (flat_hand_mean=True)
+SOURCES = {"gsi": {"dir": "gsi_hand", "cameras": ("head",), "hand_pose_absolute": True, "label": "GSI (robomocap.hands.gsi)"}}
+SIDES = ("left", "right")                 # slot 0 = left, 1 = right; SMPL-X T_world_wrist same order
 MARKERS = {"left": ("LHandIn", "LHandOut"), "right": ("RHandIn", "RHandOut")}
 IDX_MCP, PINKY_MCP = 5, 17                # OpenPose-21
 VIDEO_DT = 1 / 30.0
-RAMP_S = 0.25                             # blend between the last/next ACE pose and the mean hand at gap edges
+RAMP_S = 0.25                             # blend between the last/next tracked pose and the mean hand at gap edges
 
 
 def chordal_mean(Rs: np.ndarray) -> np.ndarray:
@@ -94,7 +82,7 @@ MAX_WRIST_OFFSET_DEG = 90.0   # a MANO-root vs SMPL-X-wrist offset beyond this m
 
 def register(sess: Path, cameras: list[str], max_dev: float, max_gap: float, dry: bool, fallback: tuple = (),
              fallback_max_dev: float | None = None, unobserved: str = "mean", allow_flip: bool = False,
-             src: str = "ace") -> dict:
+             src: str = "gsi") -> dict:
     import torch
     import smplx
 
@@ -114,7 +102,7 @@ def register(sess: Path, cameras: list[str], max_dev: float, max_gap: float, dry
              "right": np.asarray(mf["hands_meanr"], float).reshape(15, 3)}
     assert np.linalg.norm(means["left"]) > 1.0, "hand mean looks zeroed"
 
-    # ---- per camera: ACE samples on the session clock ----
+    # ---- per camera: tracker samples on the session clock ----
     report = {"cameras": {}, "hands": {}}
     per_cam = {}
     for cam in list(cameras) + [c for c in fallback if c not in cameras]:
@@ -126,7 +114,7 @@ def register(sess: Path, cameras: list[str], max_dev: float, max_gap: float, dry
     if not per_cam:
         raise SystemExit(f"no {SOURCES[src]['dir']}/<cam>/hands.npz in {sess}")
 
-    # SMPL-X frame nearest to each ACE sample
+    # SMPL-X frame nearest to each tracker sample
     def nearest_sm(t):
         i = np.clip(np.searchsorted(t_sm, t), 1, F - 1)
         return np.where(np.abs(t_sm[i - 1] - t) < np.abs(t_sm[i] - t), i - 1, i)
@@ -142,9 +130,9 @@ def register(sess: Path, cameras: list[str], max_dev: float, max_gap: float, dry
             use = (a["exists_3d"][:, slot] > 0.5) & near & ok_sm[k] & np.isfinite(go).all(axis=(1, 2))
             if not use.any():
                 continue
-            R_ace = np.einsum("nij,njk->nik", R_wc[use], go[use])
+            R_hand = np.einsum("nij,njk->nik", R_wc[use], go[use])
             R_s = R_wrist[k[use], slot]
-            R_off = np.einsum("nji,njk->nik", R_s, R_ace)                  # R_smplx^T R_ace
+            R_off = np.einsum("nji,njk->nik", R_s, R_hand)                  # R_smplx^T R_hand
             aa = Rotation.from_matrix(a["hand_pose"][use, slot].reshape(-1, 3, 3)).as_rotvec().reshape(-1, 15, 3)
             werr = np.linalg.norm(a["joints_world_mano"][use, slot, 0] - p_wrist[k[use], slot], axis=1) * 1000
             samples[side].append({"cam": cam, "t": t_a[use], "k": k[use], "R_off": R_off, "aa": aa, "werr": werr,
@@ -157,14 +145,14 @@ def register(sess: Path, cameras: list[str], max_dev: float, max_gap: float, dry
     for slot, side in enumerate(SIDES):
         ss = samples[side]
         if not ss:
-            report["hands"][side] = {"status": "no ACE samples"}
+            report["hands"][side] = {"status": "no tracker samples"}
             out_pose[side] = np.zeros((F, 15, 3), np.float32)
             continue
         # One MANO-root offset per camera and hand: each camera has its own orientation bias
         # (front ~10-17 deg, eye ~35 deg on session62), and a pooled offset gates them unfairly.
         allW = np.concatenate([s["werr"] for s in ss])
         for s in ss:
-            good = s["werr"] < 100                               # trust the offset where ACE is near the wrist
+            good = s["werr"] < 100                               # trust the offset where the tracker is near the wrist
             s["M"] = chordal_mean(s["R_off"][good] if good.sum() > 20 else s["R_off"])
             s["dev"] = angle_deg(np.einsum("ji,njk->nik", s["M"], s["R_off"]))
         M = chordal_mean(np.stack([s["M"] for s in ss]))
@@ -186,7 +174,7 @@ def register(sess: Path, cameras: list[str], max_dev: float, max_gap: float, dry
         # ---- fusion onto the SMPL-X frames ----
         best = np.full(F, np.inf)
         pose = np.zeros((F, 15, 3))
-        dt_sample = np.full(F, np.inf)                           # time to the nearest real ACE sample used
+        dt_sample = np.full(F, np.inf)                           # time to the nearest real tracker sample used
         primary_done = None
         for ci, s in enumerate(sorted(ss, key=lambda s: s["cam"] in fallback)):
             if s["cam"] in fallback and primary_done is None:
@@ -229,12 +217,12 @@ def register(sess: Path, cameras: list[str], max_dev: float, max_gap: float, dry
         full = np.zeros((F, 15, 3), np.float32)
         full[obs] = (pose[obs] + (0 if SOURCES[src]["hand_pose_absolute"] else means[side])).astype(np.float32)  # flat-mean SMPL-X
 
-        # States: 0 ACE sample, 1 interpolated across a gap <= max_gap, 2 relaxed mean hand (placeholder), -1 no body fit.
+        # States: 0 tracker sample, 1 interpolated across a gap <= max_gap, 2 relaxed mean hand (placeholder), -1 no body fit.
         st = np.full(F, -1, np.int8)
         st[obs] = np.where(dt_sample[obs] <= VIDEO_DT * 0.75, 0, 1)
         fill = ok_sm & ~obs
         if unobserved == "mean":
-            # Relaxed MANO mean hand; the first / last RAMP_S of each filled gap slerps from / to the neighbouring ACE pose.
+            # Relaxed MANO mean hand; the first / last RAMP_S of each filled gap slerps from / to the neighbouring tracked pose.
             full[fill] = means[side].astype(np.float32)
             d = np.diff(np.r_[0, fill.astype(int), 0])
             Rmean = Rotation.from_rotvec(means[side].reshape(-1, 3))
@@ -272,7 +260,7 @@ def register(sess: Path, cameras: list[str], max_dev: float, max_gap: float, dry
         if mi < 0 or mo < 0 or side not in offsets:
             continue
         rep = report["hands"][side]
-        # mocap palm axis vs ACE palm axis, on ACE samples
+        # mocap palm axis vs tracker palm axis, on tracker samples
         vm_all, va_all = [], []
         for s in samples[side]:
             r = rows[s["k"]]
@@ -321,7 +309,7 @@ def register(sess: Path, cameras: list[str], max_dev: float, max_gap: float, dry
                   generated_at_utc=datetime.now(timezone.utc).isoformat(), generated_by="robomocap.hands.register",
                   conventions=("left hand native left MANO (no mirroring); " + (
                       "hand_pose = axis_angle(GSI hand_pose), already absolute (flat_hand_mean=True)" if SOURCES[src]["hand_pose_absolute"] else
-                      "hand_pose = axis_angle(ACE hand_pose) + hands_mean (ACE flat_hand_mean=False -> SMPL-X flat_hand_mean=True)")
+                      "hand_pose = axis_angle(hand_pose) + hands_mean")
                       + "; SMPL-X wrist kept, tracker wrist only for checks"))
     # The fingers are applied relative to the SMPL-X wrist, so a wrist flipped by the body fit (wrong HandIn/Out
     # pinky side in fit_smplx_dataset.correct_wrists) turns the whole hand; refuse to write it.
@@ -357,13 +345,13 @@ def main() -> int:
     ap.add_argument("patterns", nargs="+")
     ap.add_argument("--data", type=Path, default=paths.DATA)
     ap.add_argument("--work", type=Path, default=paths.WORK)
-    ap.add_argument("--source", choices=list(SOURCES), default="ace", help="hand tracker output to register")
+    ap.add_argument("--source", choices=list(SOURCES), default="gsi", help="hand tracker output to register")
     ap.add_argument("--cameras", default=None, help="default: all cameras of --source")
     ap.add_argument("--fallback-cameras", default="", help="used only for frames the --cameras leave empty, e.g. left_eye,right_eye")
     ap.add_argument("--fallback-max-dev-deg", type=float, default=None,
                     help="orientation gate for the fallback cameras only (default: same as --max-dev-deg)")
     ap.add_argument("--max-dev-deg", type=float, default=30.0, help="reject samples whose wrist orientation deviates more")
-    ap.add_argument("--max-gap", type=float, default=1.0, help="longest gap (s) bridged by interpolation between ACE samples")
+    ap.add_argument("--max-gap", type=float, default=1.0, help="longest gap (s) bridged by interpolation between tracker samples")
     ap.add_argument("--unobserved", choices=["mean", "flat"], default="mean",
                     help="fingers where nothing is observed: relaxed MANO mean hand (default) or flat")
     ap.add_argument("--dry-run", action="store_true", help="checks only, do not write")

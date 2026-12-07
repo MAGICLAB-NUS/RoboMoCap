@@ -17,8 +17,7 @@ wrist is observed (wrist + ?HandIn/Out markers); its global pose per frame is sa
 hand-marker offsets in the wrist frame, the anchor for MANO registration (robomocap.hands).
 
 Wrists: after the fit the constant wrist rotation the markers cannot see is removed (correct_wrists). Which of
-HandIn/HandOut is on the pinky side: the session's ACE-Ego-Hand output when present (<work>/ace_ego_hand/), else
-IN_OUT_SIGN (both HandOut). GSI hands, when present (<work>/gsi_hand/hands_mano.npz, else the release's
+HandIn/HandOut is on the pinky side: IN_OUT_SIGN (both HandOut). GSI hands, when present (<work>/gsi_hand/hands_mano.npz, else the release's
 motions/hands_mano.npz), arbitrate.
 
 Second person (body1, HH takes): mocap_body1.npz is fitted the same way -> smplx_body1.npz, meta['smplx_body1'].
@@ -297,49 +296,14 @@ def fit_one(proc_dir: str, raw_root: str, betas: list, gender: str, opts: dict) 
 
 
 # Which hand marker is on the pinky side. The Nokov names are mirrored between hands, NOT a
-# medial/lateral convention: on session62 ACE-Ego-Hand put the pinky MCP next to LHandIn (83-87%
+# medial/lateral convention: on session62 vision hand tracking put the pinky MCP next to LHandIn (83-87%
 # of frames, all four head cameras) and next to RHandOut (97-100%). With the SMPL-X across-axis
 # defined as index1 -> pinky1, (HandOut - HandIn) therefore points -x on the left and +x on the right.
-# It is not fixed across sessions (session39: ACE puts the left pinky at LHandOut in 100% of frames), so
-# when the session has ACE output its own majority is used (ace_in_out_sign); this table is the fallback.
+# It is not fixed across sessions (session39: vision hands put the left pinky at LHandOut in 100% of frames).
 # 2026-10-27: GSI vision hands put the left pinky at LHandOut on 71 of 72 sessions (right at RHandOut on 72 of 72),
 # and the old left -1 gave a 125-170 deg median wrist bend on nearly every date, so both default to HandOut.
 IN_OUT_SIGN = {"left": +1, "right": +1}
-ACE_SIGN_MIN_FRAMES, ACE_SIGN_MIN_AGREE = 200, 0.8
 BEND_DECISIVE_DEG = 45.0          # second person only: min bend gap to pick the In/Out sign by bend
-
-
-def ace_in_out_sign(proc_dir: Path, side: str) -> dict | None:
-    """Pinky-side marker from ACE-Ego-Hand (<session>/ace_ego_hand/<cam>/hands.npz), pooled over cameras.
-
-    Sign of (HandOut - HandIn) . (pinky MCP - index MCP) per frame: +1 means the pinky is at HandOut.
-    Returns None without ACE output or without a clear majority."""
-    files = sorted((proc_dir / "ace_ego_hand").glob("*/hands.npz"))
-    if not files:
-        return None
-    mz = np.load(proc_dir / "mocap_zup.npz")
-    names, tm = list(mz["marker_names"]), mz["t"]
-    pre = "L" if side == "left" else "R"
-    if f"{pre}HandIn" not in names or f"{pre}HandOut" not in names:
-        return None
-    d = []
-    for f in files:
-        a = np.load(f)
-        slot = list(a["slot_names"]).index(side)
-        ok = a["exists_3d"][:, slot] > 0.5
-        idx = np.clip(np.searchsorted(tm, a["t"][ok]), 0, len(tm) - 1)
-        v = mz["markers_m"][idx, names.index(f"{pre}HandOut")] - mz["markers_m"][idx, names.index(f"{pre}HandIn")]
-        J = a["joints_world_mano"][ok, slot]
-        d.append(np.einsum("ij,ij->i", v, J[:, 17] - J[:, 5]))             # OpenPose-21: 5 index MCP, 17 pinky MCP
-    d = np.concatenate(d)
-    d = d[np.isfinite(d)]
-    if len(d) < ACE_SIGN_MIN_FRAMES:
-        return None
-    frac_out = float((d > 0).mean())
-    agree = max(frac_out, 1 - frac_out)
-    if agree < ACE_SIGN_MIN_AGREE:
-        return None
-    return {"sign": 1 if frac_out > 0.5 else -1, "agree": round(agree, 3), "frames": int(len(d)), "cameras": [f.parent.name for f in files]}
 
 GSI_INLIER_DEG = 30.0        # GSI vs SMPL-X wrist: sample agrees with the constant offset
 GSI_MIN_FRAMES = 150         # GSI offset usable only with this many inliers ...
@@ -421,8 +385,7 @@ def correct_wrists(proc_dir: Path, device: str = "cpu", body: str = "", sign_tab
     SMPL-X hand frame (index1->pinky1, wrist->middle1, flat fingers), both in the wrist frame.
     Applied as body_pose_wrist <- body_pose_wrist @ Q, T_world_wrist <- R @ Q, and offsets of markers
     on the wrist joint <- Q^T @ offset, so every predicted marker is unchanged. Which of In/Out is
-    on the pinky side comes from the session's ACE-Ego-Hand output when present (ace_in_out_sign), else
-    IN_OUT_SIGN; the opposite sign is still evaluated and reported as a diagnostic (a bend-based choice
+    on the pinky side comes from IN_OUT_SIGN; the opposite sign is still evaluated and reported as a diagnostic (a bend-based choice
     picked the wrong left sign on session62). When the GSI hands file (gsi_file) is reliable, GSI arbitrates
     (gsi_wrist_offset): marker Q kept if confirmed, other sign if only that is confirmed, else the GSI Q.
     """
@@ -481,12 +444,11 @@ def correct_wrists(proc_dir: Path, device: str = "cpu", body: str = "", sign_tab
             Q = M @ S_loc.T
             bend = float(np.median(_ang(np.einsum("nij,jk->nik", L_wrist, Q))))  # corrected local wrist rotation
             cands[sign] = {"sign": sign, "Q": Q, "spread": spread, "bend": bend}
-        ace = None if body else ace_in_out_sign(proc_dir, side)    # ACE sees only the ego subject
-        sign_used = ace["sign"] if ace else (sign_table or IN_OUT_SIGN)[side]
+        sign_used = (sign_table or IN_OUT_SIGN)[side]
         by_bend = False
         if body and abs(cands[-sign_used]["bend"] - cands[sign_used]["bend"]) > BEND_DECISIVE_DEG:
             # No cameras on the second person: take the sign with the plausible wrist bend when the gap is decisive
-            # (ACE and bend agreed by ~100 deg on 6 of 8 ego hands).
+            # (vision hands and bend agreed by ~100 deg on 6 of 8 ego hands).
             sign_used = min(cands, key=lambda k: cands[k]["bend"])
             by_bend = True
         # GSI arbitration: keep the marker Q when GSI confirms it (markers are more precise), take the other
@@ -556,9 +518,7 @@ def correct_wrists(proc_dir: Path, device: str = "cpu", body: str = "", sign_tab
                         "wrist_bend_deg_median": round(best["bend"], 1),
                         "opposite_sign_bend_deg": round(other["bend"], 1),
                         "in_out_convention": "pinky side = " + ("HandIn" if sign_used < 0 else "HandOut")
-                                             + (f" (this session's ACE, {ace['agree']:.0%} of {ace['frames']} frames)" if ace
-                                                else " (smaller wrist bend, no ACE output)" if by_bend
-                                                else " (default IN_OUT_SIGN, no ACE output)"),
+                                             + (" (smaller wrist bend)" if by_bend else " (default IN_OUT_SIGN)"),
                         "marker_frame_spread_deg": round(best["spread"], 2),
                         "hand_vs_marker_frame_deg": {"before": round(float(np.median(before)), 2),
                                                      "after": round(float(np.median(after)), 2)},
@@ -775,7 +735,7 @@ def main() -> int:
     ap.add_argument("--surface", type=float, default=1.0,
                     help="weight of the MoSh-style surface term (release: 1.0; 0 = offset-only fit)")
     ap.add_argument("--in-out", type=int, nargs=2, metavar=("LEFT", "RIGHT"),
-                    help="wrists: In/Out sign per hand when the session has no ACE output (default IN_OUT_SIGN)")
+                    help="wrists: In/Out sign per hand (default IN_OUT_SIGN)")
     ap.add_argument("--no-gsi", action="store_true", help="ignore GSI hands when choosing the wrist rotation")
     ap.add_argument("--own-shape", action="store_true", help="shape pass on each session instead of the participant median")
     ap.add_argument("--shape-from-release", action="store_true",
