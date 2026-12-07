@@ -202,7 +202,7 @@ Mamba-2 kernels (downloaded by `fmf.reconstruction.models.setup_mamba`, Apache-2
 ```bibtex
 @misc{deshmukh2026robomocap,
   title         = {{RoboMoCap}: A Large-Scale Whole-Body Motion Capture Dataset with Egocentric Vision for Robot Learning},
-  author        = {Deshmukh, Mayur and Tung, Aaron and Li, Junyi and Bhardwaj, Nikash and Adeniji, Ademi and Liu, Vincent and Cho, Michael and Duan, Jiafei},
+  author        = {Deshmukh, Mayur and Li, Junyi and Tung, Aaron and Bhardwaj, Nikash and Adeniji, Ademi and Liu, Vincent and Cho, Michael and Duan, Jiafei},
   year          = {2026},
   eprint        = {2611.10994},
   archivePrefix = {arXiv},
