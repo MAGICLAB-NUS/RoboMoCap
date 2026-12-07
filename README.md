@@ -17,9 +17,7 @@ Jiafei Duan<sup>1</sup>
 <sup>2</sup>BitRobot &nbsp;
 <sup>3</sup>Grounded Superintelligence
 
-<video width="100%" autoplay muted loop playsinline controls preload="metadata">
-  <source src="https://bitrobot-foundation.github.io/robomocap/media/hero-film-v10.mp4" type="video/mp4" />
-</video>
+<a href="assets/teaser.mp4"><img src="assets/teaser.gif" alt="RoboMoCap teaser" width="100%"></a>
 
 [Paper](https://bitrobot-foundation.github.io/robomocap/RoboMoCap.pdf) ·
 [arXiv](https://arxiv.org/abs/2611.10994) ·
