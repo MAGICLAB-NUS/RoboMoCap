@@ -7,15 +7,16 @@
 Mayur Deshmukh<sup>1</sup>,
 Junyi Li<sup>2</sup>,
 Aaron Tung<sup>2</sup>,
-Nikash Bhardwaj<sup>3</sup>,
+Nikash Bhardwaj<sup>3</sup>, <br>
 Ademi Adeniji<sup>3</sup>,
 Vincent Liu<sup>3</sup>,
 Michael Cho<sup>2</sup>,
 Jiafei Duan<sup>1</sup>
-
+<br> <br>
 <sup>1</sup>MAGIC Lab, National University of Singapore &nbsp;
 <sup>2</sup>BitRobot &nbsp;
 <sup>3</sup>Grounded Superintelligence
+<br>
 
 <a href="assets/teaser.mp4"><img src="assets/teaser.gif" alt="RoboMoCap teaser" width="100%"></a>
 
