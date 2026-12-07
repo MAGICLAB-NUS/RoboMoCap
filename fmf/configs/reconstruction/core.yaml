@@ -1,0 +1,57 @@
+# Shared defaults. Experiment YAMLs override only the fields they change.
+run:
+  name: null  # Required in each experiment; also identifies the resume directory.
+  seed: 0
+  init: null  # Relative to the repository root, or absolute.
+  resume: true
+model:
+  mode: imu_geo  # imu | imu_geo | app | app_res
+  d: 256
+  layers: 4
+  heads: 8
+  ff: 1024
+  dropout: 0.1
+  residual_condition_on_prediction: false
+  residual_gate: learned  # learned | fixed (1 for valid observations, otherwise 0)
+  separate_correction_gates: false
+  event_decoder_layers: 0  # Offline event attention; 0 preserves the original model.
+  residual_xy_scale: 0.05  # Metres; normalizes the initial XY in the query.
+data:
+  observations: observations  # observations_rig_fixed selects the repaired calibration.
+  pair: eye
+  imu_set: both
+  yaw_sampling_strategy: balanced  # balanced | uniform (matched extra-compute control)
+  yaw_sampling_fraction: 0.0  # Additional yaw-balanced chunks; fraction of the resulting epoch.
+  jitter: 2.0  # Interval boundary jitter in 100 Hz frames.
+trainer:
+  devices: 1
+  epochs: 0  # Positive epochs takes precedence over max_steps.
+  max_steps: 20000
+  batch_size: 64
+  accumulate_grad_batches: 1
+  workers: 10
+  group: 4  # Consecutive windows per video chunk.
+  eval_every: null  # Once per epoch; 2500 steps in step mode.
+  ckpt_every: 250
+  stop_after_hours: 0.0
+  val_windows: 2048
+  quick: false
+  freeze_base: false  # Train only the visual residual; requires a complete base checkpoint.
+optimizer:
+  lr: 0.0002
+  weight_decay: 0.01
+  warmup_steps: 1000
+loss:
+  support: 1.0
+  stable: 0.25
+  boundary: 0.5
+  xy: 1.0
+  yaw: 0.2
+  xy_motion: 0.5
+  yaw_motion: 0.1
+  step_xy: 0.1
+  step_yaw: 0.02
+logging:
+  project: fmf-contact
+  entity: null  # W&B entity; null uses your default
+  group: null

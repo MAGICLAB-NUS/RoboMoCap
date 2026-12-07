@@ -1,0 +1,6 @@
+extends: fmf.yaml
+# Paper setting: one RTX 5090 (32 GB), batch 2 x 16 accumulation.
+trainer:
+  ckpt_every: 100
+  ckpt_every_seconds: 180
+  backbone_chunk: 32

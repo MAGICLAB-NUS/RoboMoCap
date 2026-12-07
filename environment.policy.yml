@@ -1,0 +1,11 @@
+# G1 footstep policy (loco-mujoco + JAX CUDA 12, tested on RTX 5090). From the repo root:
+#   conda env create -f environment.policy.yml
+name: fmf-policy
+channels:
+  - defaults
+dependencies:
+  - python=3.11
+  - pip
+  - pip:
+      - -r envs/policy.lock.txt
+      - loco-mujoco @ git+https://github.com/MontenegroAlessandro/loco-mujoco.git@6f7749be9eaa2584b9d53620ff35797654502644

@@ -1,0 +1,11 @@
+# FMF reconstruction (PyTorch, CUDA 13 wheels, tested on RTX 5090). From the repo root:
+#   conda env create -f environment.reconstruction.yml
+name: fmf
+channels:
+  - defaults
+dependencies:
+  - python=3.11
+  - pip
+  - pip:
+      - -r envs/reconstruction.lock.txt
+      - -e .[test]

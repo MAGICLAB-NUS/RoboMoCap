@@ -1,0 +1,74 @@
+{
+ "out": "data/bank_v1.npz",
+ "sessions": 7663,
+ "kinds": {
+  "gt": 3333,
+  "fmf_error": 3330,
+  "synthetic": 1000
+ },
+ "steps": 818491,
+ "starts": 1478493,
+ "robot_hours": 203.4,
+ "families": {
+  "D": {
+   "sessions": 556.0,
+   "hours_robot": 10.4,
+   "steps": 38935.0,
+   "clipped": 10019.0,
+   "skipped": 24.0,
+   "clip_rate": 0.257
+  },
+  "DR": {
+   "sessions": 111.0,
+   "hours_robot": 3.4,
+   "steps": 10495.0,
+   "clipped": 2517.0,
+   "skipped": 2.0,
+   "clip_rate": 0.24
+  },
+  "EC": {
+   "sessions": 142.0,
+   "hours_robot": 3.8,
+   "steps": 14436.0,
+   "clipped": 1274.0,
+   "clip_rate": 0.088
+  },
+  "HH": {
+   "skipped": 14.0,
+   "sessions": 47.0,
+   "hours_robot": 1.2,
+   "steps": 3499.0,
+   "clipped": 306.0,
+   "clip_rate": 0.087
+  },
+  "L": {
+   "sessions": 44.0,
+   "hours_robot": 1.8,
+   "steps": 7578.0,
+   "clipped": 895.0,
+   "clip_rate": 0.118
+  },
+  "LH": {
+   "sessions": 81.0,
+   "hours_robot": 3.0,
+   "steps": 7540.0,
+   "clipped": 2496.0,
+   "clip_rate": 0.331
+  },
+  "LM": {
+   "sessions": 1431.0,
+   "hours_robot": 43.4,
+   "steps": 147853.0,
+   "clipped": 25015.0,
+   "skipped": 1.0,
+   "clip_rate": 0.169
+  },
+  "P": {
+   "sessions": 921.0,
+   "hours_robot": 27.0,
+   "steps": 133840.0,
+   "clipped": 17527.0,
+   "clip_rate": 0.131
+  }
+ }
+}

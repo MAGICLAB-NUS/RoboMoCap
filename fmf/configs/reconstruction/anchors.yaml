@@ -1,0 +1,68 @@
+run:
+  name: null  # set by fmf.yaml
+  seed: 0
+  init: null
+  resume: true
+model:
+  mode: app_res
+  d: 256
+  layers: 4
+  ff: 1024
+  dropout: 0.1
+  residual_condition_on_prediction: true
+  residual_gate: learned
+  separate_correction_gates: true
+  event_decoder_layers: 2
+  event_yaw_strength: 0.5  # Validation-selected; applied before visual correction.
+  residual_xy_scale: 0.05
+  mamba_state: 64
+  mamba_headdim: 64
+  mamba_expand: 2
+  mamba_conv: 4
+  mamba_chunk: 32
+  mamba_backend: triton
+data:
+  observations: observations
+  pair: eye
+  imu_set: both
+  yaw_sampling_strategy: balanced
+  yaw_sampling_fraction: 0.25
+  jitter: 2.0
+trainer:
+  devices: 1
+  epochs: 10
+  max_steps: null
+  batch_size: 16
+  accumulate_grad_batches: 4
+  workers: 0
+  group: 4
+  eval_every: null
+  ckpt_every: 250
+  stop_after_hours: 11.25
+  val_windows: 2048
+  quick: false
+  freeze_base: false
+  eval_reserve_hours: 2.0
+optimizer:
+  lr: 5.0e-05
+  weight_decay: 0.01
+  warmup_steps: 300
+loss:
+  support: 1.0
+  stable: 0.25
+  boundary: 0.5
+  xy: 1.0
+  yaw: 0.8
+  xy_motion: 0.5
+  yaw_motion: 0.4
+  step_xy: 0.1
+  step_yaw: 0.08
+  edge_xy: 0.1
+  edge_yaw: 0.08
+yaw_loss:
+  kind: cosine
+  scale_deg: 10.0
+logging:
+  project: fmf-contact
+  entity: null  # W&B entity; null uses your default
+  group: null

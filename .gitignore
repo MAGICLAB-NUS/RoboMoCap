@@ -1,0 +1,10 @@
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.triton_cache/
+wandb/
+/data/
+/checkpoints/
+/runs/
+/cache/
+fmf/reconstruction/models/_vendor/

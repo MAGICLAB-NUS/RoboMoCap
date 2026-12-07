@@ -1,0 +1,34 @@
+{
+ "out": "data/error_model_v1.npz",
+ "sessions": 135,
+ "hours": 4.78,
+ "gt_intervals": 19306,
+ "pred_intervals": 19178,
+ "matched": 18806,
+ "rates": {
+  "miss": 0.0259,
+  "false_per_gt": 0.0193,
+  "swap": 0.0004
+ },
+ "touchdown_err_ms": {
+  "median": 20.0,
+  "p90": 80.0
+ },
+ "liftoff_err_ms": {
+  "median": 20.0,
+  "p90": 60.0
+ },
+ "footprint_err_cm": {
+  "median": 2.2760281562805176,
+  "p90": 4.653849363327026
+ },
+ "yaw_err_deg": {
+  "median": 5.230888366699219,
+  "p90": 13.14696070407846
+ },
+ "gate": {
+  "median": 0.5390625,
+  "p10": 0.4921875
+ },
+ "corr_gate_vs_footprint_err": 0.21447488954335134
+}

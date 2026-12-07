@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fmf"
+version = "1.0.0"
+description = "FMF: footstep reconstruction from egocentric head cameras and a humanoid footstep-following policy"
+requires-python = ">=3.11"
+dependencies = [
+  "torch>=2.5", "torchvision>=0.20", "numpy>=1.26", "scipy>=1.13", "opencv-python-headless>=4.10",
+  "PyYAML>=6", "wandb>=0.19", "av>=14,<17", "transformers>=4.56", "huggingface_hub>=0.30",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+include = ["fmf", "fmf.reconstruction*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
