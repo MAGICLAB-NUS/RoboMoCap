@@ -1,0 +1,60 @@
+{
+ "description": "Participant label corrections for sessions recorded under the wrong subject name. Keys are <date>/<primitive>/<session>. Read by egomocap.participants (sync_dataset.py, fit_smplx_dataset.py).",
+ "sessions": {
+  "20260909/DR13/20260909_103022_session167": {
+   "participant": "daihaoxiang",
+   "labelled_as": "mahui",
+   "reason": "labelled mahui in manifest and mocap file names, but recorded 10:03-10:38 inside daihaoxiang's 20260909 afternoon block (07:14-09:33 and 11:10-12:24); marker head-top 1748-1754 mm vs mahui 1618 / daihaoxiang 1741 median; inferred 2026-10-15, to be confirmed by the provider"
+  },
+  "20260909/LM19/20260909_100322_session161": {
+   "participant": "daihaoxiang",
+   "labelled_as": "mahui",
+   "reason": "labelled mahui in manifest and mocap file names, but recorded 10:03-10:38 inside daihaoxiang's 20260909 afternoon block (07:14-09:33 and 11:10-12:24); marker head-top 1748-1754 mm vs mahui 1618 / daihaoxiang 1741 median; inferred 2026-10-15, to be confirmed by the provider"
+  },
+  "20260909/LM19/20260909_100707_session162": {
+   "participant": "daihaoxiang",
+   "labelled_as": "mahui",
+   "reason": "labelled mahui in manifest and mocap file names, but recorded 10:03-10:38 inside daihaoxiang's 20260909 afternoon block (07:14-09:33 and 11:10-12:24); marker head-top 1748-1754 mm vs mahui 1618 / daihaoxiang 1741 median; inferred 2026-10-15, to be confirmed by the provider"
+  },
+  "20260909/LM19/20260909_100937_session163": {
+   "participant": "daihaoxiang",
+   "labelled_as": "mahui",
+   "reason": "labelled mahui in manifest and mocap file names, but recorded 10:03-10:38 inside daihaoxiang's 20260909 afternoon block (07:14-09:33 and 11:10-12:24); marker head-top 1748-1754 mm vs mahui 1618 / daihaoxiang 1741 median; inferred 2026-10-15, to be confirmed by the provider"
+  },
+  "20260909/LM34/20260909_103409_session168": {
+   "participant": "daihaoxiang",
+   "labelled_as": "mahui",
+   "reason": "labelled mahui in manifest and mocap file names, but recorded 10:03-10:38 inside daihaoxiang's 20260909 afternoon block (07:14-09:33 and 11:10-12:24); marker head-top 1748-1754 mm vs mahui 1618 / daihaoxiang 1741 median; inferred 2026-10-15, to be confirmed by the provider"
+  },
+  "20260909/LM34/20260909_103631_session169": {
+   "participant": "daihaoxiang",
+   "labelled_as": "mahui",
+   "reason": "labelled mahui in manifest and mocap file names, but recorded 10:03-10:38 inside daihaoxiang's 20260909 afternoon block (07:14-09:33 and 11:10-12:24); marker head-top 1748-1754 mm vs mahui 1618 / daihaoxiang 1741 median; inferred 2026-10-15, to be confirmed by the provider"
+  },
+  "20260909/LM34/20260909_103849_session170": {
+   "participant": "daihaoxiang",
+   "labelled_as": "mahui",
+   "reason": "labelled mahui in manifest and mocap file names, but recorded 10:03-10:38 inside daihaoxiang's 20260909 afternoon block (07:14-09:33 and 11:10-12:24); marker head-top 1748-1754 mm vs mahui 1618 / daihaoxiang 1741 median; inferred 2026-10-15, to be confirmed by the provider"
+  },
+  "20260909/LM82/20260909_101551_session164": {
+   "participant": "daihaoxiang",
+   "labelled_as": "mahui",
+   "reason": "labelled mahui in manifest and mocap file names, but recorded 10:03-10:38 inside daihaoxiang's 20260909 afternoon block (07:14-09:33 and 11:10-12:24); marker head-top 1748-1754 mm vs mahui 1618 / daihaoxiang 1741 median; inferred 2026-10-15, to be confirmed by the provider"
+  },
+  "20260909/LM82/20260909_101805_session165": {
+   "participant": "daihaoxiang",
+   "labelled_as": "mahui",
+   "reason": "labelled mahui in manifest and mocap file names, but recorded 10:03-10:38 inside daihaoxiang's 20260909 afternoon block (07:14-09:33 and 11:10-12:24); marker head-top 1748-1754 mm vs mahui 1618 / daihaoxiang 1741 median; inferred 2026-10-15, to be confirmed by the provider"
+  },
+  "20260909/LM82/20260909_102243_session166": {
+   "participant": "daihaoxiang",
+   "labelled_as": "mahui",
+   "reason": "labelled mahui in manifest and mocap file names, but recorded 10:03-10:38 inside daihaoxiang's 20260909 afternoon block (07:14-09:33 and 11:10-12:24); marker head-top 1748-1754 mm vs mahui 1618 / daihaoxiang 1741 median; inferred 2026-10-15, to be confirmed by the provider"
+  },
+  "20261027/LM74/20261027_043709_session57": {
+   "participant": "wangjingjing",
+   "labelled_as": "wangjingjing-01pgjing",
+   "reason": "name typo in vendor manifest and mocap folder (mocap-LM74-S03-wangjingjing-01pgjing-01p1); sessions 56 and 58 either side are wangjingjing; fixed 2026-10-29"
+  }
+ }
+}

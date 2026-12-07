@@ -2,16 +2,18 @@
 
 RoboMoCap: A Large-Scale Whole-Body Motion Capture Dataset with Egocentric Vision for Robot Learning
 
-This repository contains the code for FMF: footstep reconstruction from egocentric head cameras, and a Unitree G1
-policy that walks the reconstructed footsteps.
+This repository contains the dataset processing code (raw capture -> released motions, cameras and sensors), and the
+code for FMF: footstep reconstruction from egocentric head cameras, and a Unitree G1 policy that walks the
+reconstructed footsteps.
 
 | Component | Path | Environment |
 |---|---|---|
 | Footstep reconstruction (PyTorch) | `fmf/reconstruction`, configs in `fmf/configs/reconstruction` | `environment.reconstruction.yml` |
 | G1 footstep policy (JAX / MuJoCo MJX) | `fmf/policy` | `environment.policy.yml` |
-| Dataset preprocessing | coming soon | |
+| Dataset processing | `robomocap` (see [robomocap/README.md](robomocap/README.md)) | `environment.processing.yml` |
 
 ```
+robomocap/       dataset processing: HF release raw/ -> released motions, cameras, sensors
 fmf/
   reconstruction/
     data/        session I/O, cameras, contact labels, cache preparation, splits, dense training targets

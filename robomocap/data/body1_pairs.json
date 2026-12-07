@@ -1,0 +1,13 @@
+{
+ "description": "Second person (Body1) in HH takes: per capture date the two participants who swap roles, Body1 is the one not wearing the headset (Body0). Read by egomocap.participants (fit_smplx_dataset.py body1).",
+ "dates": {
+  "20260911": {
+   "pair": ["wangyang", "mahui"],
+   "reason": "Body1 bone lengths match the partner's Body0 skeleton (mean 6.1 / 9.8 mm vs 24 / 28 mm for self); head-top p95 ~1750 mm next to mahui, ~1650 mm next to wangyang; inferred 2026-10-24"
+  },
+  "20261020": {
+   "pair": ["lvaoshan", "yanyitong"],
+   "reason": "Body1 bone lengths match the partner's Body0 skeleton (mean 3.8 / 4.3 mm vs 16 / 17 mm for self); head-top p95 ~1680 mm next to yanyitong, ~1610 mm next to lvaoshan; inferred 2026-10-24"
+  }
+ }
+}
