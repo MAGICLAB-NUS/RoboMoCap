@@ -18,13 +18,13 @@ Jiafei Duan<sup>1</sup>
 <sup>3</sup>Grounded Superintelligence
 <br>
 
-<a href="assets/teaser.mp4"><img src="assets/teaser.gif" alt="RoboMoCap teaser" width="100%"></a>
-
 [Paper](https://bitrobot-foundation.github.io/robomocap/RoboMoCap.pdf) ·
 [arXiv](https://arxiv.org/abs/2611.10994) ·
 [Project Page](https://bitrobot-foundation.github.io/robomocap/) ·
 [Dataset](https://huggingface.co/datasets/BitRobot/robocap-body) ·
 [BibTeX](#citation)
+
+<a href="assets/teaser.mp4"><img src="assets/teaser.gif" alt="RoboMoCap teaser" width="100%"></a>
 
 </div>
 
