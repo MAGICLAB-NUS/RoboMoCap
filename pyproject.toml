@@ -7,6 +7,7 @@ name = "fmf"
 version = "1.0.0"
 description = "FMF: footstep reconstruction from egocentric head cameras and a humanoid footstep-following policy"
 requires-python = ">=3.11"
+license = { text = "MIT" }
 dependencies = [
   "torch>=2.5", "torchvision>=0.20", "numpy>=1.26", "scipy>=1.13", "opencv-python-headless>=4.10",
   "PyYAML>=6", "wandb>=0.19", "av>=14,<17", "transformers>=4.56", "huggingface_hub>=0.30",

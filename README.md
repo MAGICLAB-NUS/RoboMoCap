@@ -189,7 +189,13 @@ physics simulation is not bit-reproducible on the GPU, so robot metrics vary by 
 
 ## License
 
-The dataset is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Code license: TODO.
+Code and checkpoints are released under the [MIT License](LICENSE). The dataset is licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+Third-party models keep their own licenses and are not redistributed here: the DINOv3 backbone (downloaded by
+`fmf.reconstruction.models.setup_backbone`, [DINOv3 License](https://ai.meta.com/resources/models-and-libraries/dinov3-license/)),
+the SMPL-X body model used by `robomocap/fit` ([SMPL-X license](https://smpl-x.is.tue.mpg.de/modellicense.html)), and the
+Mamba-2 kernels (downloaded by `fmf.reconstruction.models.setup_mamba`, Apache-2.0).
 
 ## Citation
 
