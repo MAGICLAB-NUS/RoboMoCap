@@ -117,13 +117,21 @@ Paths are set with environment variables (defaults are relative to the repositor
 
 ## Checkpoints
 
-| File | Description |
-|---|---|
-| `fmf_eye_step28854.pt` | FMF, eye cameras, step 28854 (paper model) |
-| `g1_policy_stage1i.pkl` | G1 footstep policy (paper policy) |
-| `fmf_step25648_test_footsteps.tar.gz` | FMF footsteps on the test recordings used in the robot table (see below) |
+Released as assets of the [v1.0 GitHub release](https://github.com/MAGICLAB-NUS/RoboMoCap/releases/tag/v1.0).
 
-Download links: TODO. Place the checkpoints in `checkpoints/` and extract the footsteps into `data/`.
+| File | Size | Description |
+|---|---|---|
+| `fmf_eye_step28854.pt` | 32 MB | FMF, eye cameras, step 28854 (paper model) |
+| `g1_policy_stage1i.pkl` | 5.7 MB | G1 footstep policy (paper policy) |
+| `fmf_step25648_test_footsteps.tar.gz` | 1.7 MB | FMF footsteps on the test recordings used in the robot table (see below) |
+
+```bash
+URL=https://github.com/MAGICLAB-NUS/RoboMoCap/releases/download/v1.0
+mkdir -p checkpoints data
+wget -P checkpoints $URL/fmf_eye_step28854.pt $URL/g1_policy_stage1i.pkl
+wget -qO- $URL/fmf_step25648_test_footsteps.tar.gz | tar xz -C data
+wget -qO- $URL/SHA256SUMS   # checksums of the three files
+```
 
 ## Reconstruction
 
